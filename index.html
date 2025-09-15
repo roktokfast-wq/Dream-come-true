@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Mini Fantasy — Mobile</title>
+<style>
+  :root{
+    --bg:#fff;
+    --accent:#a81210; /* deep red */
+    --accent-dark:#7f0f0e;
+    --card:#f6f7f9;
+    --muted:#8a8f98;
+    --green:#17a05f;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter, Roboto, system-ui, Arial, sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased}
+  .app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+  header{background:linear-gradient(180deg,var(--accent) 0%, #590a09 100%);color:white;padding:14px 16px;border-radius:0 0 12px 12px;display:flex;align-items:center;gap:12px}
+  .brand{font-weight:700;font-size:18px;letter-spacing:0.4px}
+  .content{padding:14px;flex:1;display:flex;flex-direction:column;gap:12px}
+  .start-btn{width:100%;padding:16px;border-radius:10px;background:linear-gradient(90deg,#16a085,#17a05f);color:white;font-weight:700;font-size:18px;border:none;box-shadow:0 6px 18px rgba(23,160,95,0.18)}
+  .hero{background:linear-gradient(180deg, #f8f9fb, #fff);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center}
+  .trophy{width:64px;height:64px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:22px}
+  .small{font-size:12px;color:var(--muted)}
+  .match-card{background:var(--card);padding:12px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 2px 8px rgba(10,10,10,0.03)}
+  .teams{display:flex;gap:8px;align-items:center}
+  .flag{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.06);font-size:11px;font-weight:700;color:var(--accent-dark)}
+  .team-name{font-weight:700}
+  .meta{font-size:13px;color:var(--muted);text-align:right}
+  .play-free{background:var(--green);color:white;padding:8px 12px;border-radius:8px;font-weight:700;border:none}
+  /* screens */
+  .screen{display:none;flex-direction:column;gap:12px}
+  .screen.active{display:flex}
+  .matches-list{display:flex;flex-direction:column;gap:12px;padding-bottom:80px}
+  .match-row{cursor:pointer}
+  /* selection */
+  .picker{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .player{background:white;padding:8px;border-radius:10px;border:1px solid #eee;text-align:center;user-select:none}
+  .player.selected{outline:3px solid rgba(23,160,95,0.15);transform:translateY(-4px);box-shadow:0 8px 18px rgba(23,160,95,0.08)}
+  .bottom-bar{position:fixed;left:0;right:0;bottom:0;padding:10px;background:linear-gradient(180deg,transparent,white);display:flex;justify-content:center}
+  .btn{padding:12px 18px;border-radius:10px;border:none;font-weight:700}
+  .btn.primary{background:var(--accent);color:white}
+  /* simulate */
+  .sim-box{text-align:center;padding:22px;border-radius:12px;background:linear-gradient(180deg,#fff,#fafafa);box-shadow:0 6px 18px rgba(0,0,0,0.03)}
+  .progress{height:10px;background:#eee;border-radius:6px;overflow:hidden;margin-top:12px}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ff6b6b)}
+  .result{font-weight:800;font-size:20px;margin-top:10px}
+  footer{padding:12px 14px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:420px){
+    .app{padding-bottom:68px}
+    header{padding:12px}
+    .brand{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-labelledby="appTitle">
+  <header>
+    <div style="width:40px;height:40px;border-radius:10px;background:white;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:800">F</div>
+    <div>
+      <div class="brand" id="appTitle">Fantasy Mini</div>
+      <div class="small">Asia T20 — Quick simulator</div>
+    </div>
+  </header>
+
+<main class="content">
+    <!-- HOME -->
+    <section id="home" class="screen active" aria-hidden="false">
+      <div class="hero" role="region" aria-label="Hero">
+        <div class="trophy">D</div>
+        <div style="flex:1">
+          <div style="font-weight:800">Asia T20 Trophy</div>
+          <div class="small">9 Sep - 29 Sep · Win virtual ₹25 Lakhs (sim)</div>
+        </div>
+        <button class="start-btn" id="startBtn" aria-label="Start Game">START GAME</button>
+      </div>
+
+      <div style="margin-top:6px" class="small">How to play: Tap START GAME → pick a match → choose a team of 6 players → tap PLAY to simulate match.</div>
+
+      <!-- quick featured match card -->
+      <div style="margin-top:8px" class="match-card" aria-hidden="true">
+        <div class="teams">
+          <div class="flag">UAE</div>
+          <div style="display:flex;flex-direction:column">
+            <div class="team-name">UAE <span class="small" style="font-weight:500;">United Arab Emirates</span></div>
+            <div class="small">vs OMN — 5:30 PM</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:800;color:#c7302a">Win Cash ₹25 Lakhs</div>
+          <div style="margin-top:8px"><button class="play-free" id="playFeatured">Play For Free</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATCH LIST -->
+    <section id="matches" class="screen" aria-hidden="true">
+      <div style="font-weight:800">Select a match</div>
+      <div class="matches-list" id="matchesList">
+        <!-- dynamically filled -->
+      </div>
+    </section>
+
+    <!-- TEAM SELECT -->
+    <section id="select" class="screen" aria-hidden="true">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800" id="matchTitle">Pick 6 players</div>
+        <div class="small" id="selectedCount">0/6</div>
+      </div>
+      <div class="sim-box" style="text-align:left">
+        <div class="small">Choose a balanced team. Tap to select/unselect players.</div>
+        <div style="height:10px"></div>
+        <div class="picker" id="playerPool"></div>
+      </div>
+    </section>
+
+    <!-- SIMULATE -->
+    <section id="simulate" class="screen" aria-hidden="true">
+      <div style="font-weight:800">Match in progress</div>
+      <div class="sim-box" id="simBox" aria-live="polite">
+        <div id="simMsg">Preparing the match...</div>
+        <div class="progress" aria-hidden="true"><i id="simProgress"></i></div>
+        <div id="simDetails" style="margin-top:10px" class="small"></div>
+        <div class="result" id="finalResult" style="display:none"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="bottom-bar">
+    <div style="width:94%;display:flex;gap:8px">
+      <button class="btn primary" id="backBtn" style="flex:1;display:none">Back</button>
+      <button class="btn" id="actionBtn" style="flex:1"> </button>
+    </div>
+  </div>
+
+  <footer>Made for demo — Mobile-friendly single-file game</footer>
+</div>
+
+<script>
+(function(){
+  // Simple data for matches and players
+  const matches = [
+    {id:1,a:'UAE',b:'OMN',time:'5:30 PM'},
+    {id:2,a:'SL',b:'HK',time:'8:00 PM'},
+    {id:3,a:'BAN',b:'AFG',time:'Tomorrow 8:00 PM'},
+    {id:4,a:'PAK',b:'IND',time:'17 Sep 3:30 PM'}
+  ];
+
+  const players = [
+    'A. Hussain','K. Ali','M. Khan','R. Singh','S. Perera','T. Fernando',
+    'J. Popat','N. Ahmed','L. Patel','V. Kumar','D. Yusuf','H. Abbas'
+  ];
+
+  // DOM refs
+  const screens = {
+    home: document.getElementById('home'),
+    matches: document.getElementById('matches'),
+    select: document.getElementById('select'),
+    simulate: document.getElementById('simulate')
+  };
+  const startBtn = document.getElementById('startBtn');
+  const playFeatured = document.getElementById('playFeatured');
+
+const matchesList = document.getElementById('matchesList');
+  const playerPool = document.getElementById('playerPool');
+  const actionBtn = document.getElementById('actionBtn');
+  const backBtn = document.getElementById('backBtn');
+  const matchTitle = document.getElementById('matchTitle');
+  const selectedCount = document.getElementById('selectedCount');
+  const simMsg = document.getElementById('simMsg');
+  const simProgress = document.getElementById('simProgress');
+  const simDetails = document.getElementById('simDetails');
+  const finalResult = document.getElementById('finalResult');
+
+  let state = {
+    currentScreen: 'home',
+    selectedMatch: null,
+    selectedPlayers: new Set()
+  };
+
+  function go(screen){
+    // show/hide screens and update UI
+    Object.keys(screens).forEach(s=> {
+      const el = screens[s];
+      if(s===screen){ el.classList.add('active'); el.setAttribute('aria-hidden','false') }
+      else { el.classList.remove('active'); el.setAttribute('aria-hidden','true') }
+    });
+    state.currentScreen = screen;
+    // configure bottom buttons
+    if(screen==='home'){ actionBtn.style.display='none'; backBtn.style.display='none' }
+    else if(screen==='matches'){ actionBtn.style.display='inline-block'; actionBtn.textContent='Cancel'; backBtn.style.display='inline-block'; backBtn.textContent='Back'; }
+    else if(screen==='select'){ actionBtn.style.display='inline-block'; actionBtn.textContent='Play'; backBtn.style.display='inline-block'; backBtn.textContent='Back'; }
+    else if(screen==='simulate'){ actionBtn.style.display='none'; backBtn.style.display='inline-block'; backBtn.textContent='Home'; }
+  }
+
+  // fill matches list
+  function renderMatches(){
+    matchesList.innerHTML = '';
+    matches.forEach(m=>{
+      const row = document.createElement('div');
+      row.className='match-card match-row';
+      row.setAttribute('role','button');
+      row.innerHTML = 
+        <div style="display:flex;gap:10px;align-items:center">
+          <div style="display:flex;flex-direction:column">
+            <div style="font-weight:800">${m.a} <span style="font-weight:500;color:var(--muted);font-size:12px">vs ${m.b}</span></div>
+            <div class="small">${m.time}</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:800;color:#c7302a">Win Cash ₹25 Lakhs</div>
+          <div style="margin-top:8px"><button class="play-free">Play</button></div>
+        </div>;
+      row.querySelector('.play-free').addEventListener('click',()=> chooseMatch(m));
+      row.addEventListener('click', ()=> chooseMatch(m));
+      matchesList.appendChild(row);
+    });
+  }
+
+  function chooseMatch(m){
+    state.selectedMatch = m;
+    // prepare player pool for this match (we'll use same players but could vary)
+    matchTitle.textContent = ${m.a} v ${m.b} — Pick 6;
+    state.selectedPlayers.clear();
+    renderPlayerPool();
+    selectedCount.textContent = '0/6';
+    go('select');
+  }
+
+  function renderPlayerPool(){
+    playerPool.innerHTML = '';
+    players.forEach((p,i)=>{
+      const el = document.createElement('div');
+      el.className='player';
+      el.textContent = p;
+      el.dataset.idx = i;
+      el.addEventListener('click', ()=>{
+        togglePlayer(i, el);
+      });
+      playerPool.appendChild(el);
+    });
+  }
+
+  function togglePlayer(i, el){
+    if(state.selectedPlayers.has(i)){
+      state.selectedPlayers.delete(i);
+      el.classList.remove('selected');
+    } else {
+      if(state.selectedPlayers.size >= 6){
+        // small shake or notification
+        el.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:220});
+        return;
+      }
+      state.selectedPlayers.add(i);
+      el.classList.add('selected');
+    }
+    selectedCount.textContent = ${state.selectedPlayers.size}/6;
+  }
+
+// simulation sequence
+  function startSimulation(){
+    if(state.selectedPlayers.size < 6){
+      alert('Choose 6 players to play.');
+      return;
+    }
+    go('simulate');
+    simMsg.textContent = Simulating ${state.selectedMatch.a} vs ${state.selectedMatch.b}...;
+    simDetails.textContent = 'Match events loading...';
+    finalResult.style.display='none';
+    simProgress.style.width='0%';
+    // animate progress to 100% with random increments & update details
+    let pct = 0;
+    const playersPicked = Array.from(state.selectedPlayers).map(i=>players[i]);
+    const start = Date.now();
+    const events = [
+      'Wicket! opener gone.',
+      'Quick boundary — 4 runs.',
+      'A huge six!',
+      'Tight over — no runs.',
+      'Dropped catch — missed chance.',
+      'Spinner takes a wicket.',
+      'Super over-like finish!'
+    ];
+    const interval = setInterval(()=>{
+      const step = 6 + Math.random()*14; // 6-20
+      pct = Math.min(100, pct + step);
+      simProgress.style.width = pct + '%';
+      simDetails.textContent = ${Math.round(pct)}% completed — ${events[Math.floor(Math.random()*events.length)]};
+      // occasional player mention
+      if(Math.random() > 0.7){
+        const p = playersPicked[Math.floor(Math.random()*playersPicked.length)];
+        simMsg.textContent = ${p} makes an impact!;
+      }
+      if(pct >= 100){
+        clearInterval(interval);
+        setTimeout(showResult, 700 + Math.random()*900);
+      }
+    }, 420);
+  }
+
+  function showResult(){
+    // compute a random score influenced by selection (just fun)
+    const teamSkill = Array.from(state.selectedPlayers).reduce((sum,i)=>sum + (10 + (i%5)*3 + Math.random()*8), 0);
+    // opponent random
+    const oppSkill = 250 + Math.random()*120;
+    const teamScore = Math.round(80 + teamSkill/2 + Math.random()*40);
+    const oppScore = Math.round(80 + oppSkill/2 + Math.random()*40);
+    const youWon = teamScore > oppScore;
+    finalResult.style.display='block';
+    finalResult.textContent = youWon ? You Won! ${teamScore} — ${oppScore} : You Lost ${teamScore} — ${oppScore};
+    finalResult.style.color = youWon ? 'var(--green)' : '#c0392b';
+    simMsg.textContent = youWon ? 'Congratulations!' : 'Tough luck — Try again!';
+    simDetails.textContent = Team performance: ${Math.round(teamSkill)} pts • Opponent: ${Math.round(oppSkill)} pts;
+    // show home/back actions
+    actionBtn.style.display='none';
+    backBtn.style.display='inline-block';
+    backBtn.textContent = 'Home';
+  }
+
+  // wire buttons
+  startBtn.addEventListener('click', ()=>{
+    renderMatches();
+    go('matches');
+  });
+  playFeatured.addEventListener('click', ()=>{
+    chooseMatch(matches[0]);
+  });
+  actionBtn.addEventListener('click', ()=>{
+    if(state.currentScreen === 'matches'){
+      // cancel -> go home
+      go('home');
+    } else if(state.currentScreen === 'select'){
+      // Play button
+      startSimulation();
+    }
+  });
+  backBtn.addEventListener('click', ()=>{
+    if(state.currentScreen === 'matches') go('home');
+    else if(state.currentScreen === 'select') go('matches');
+    else if(state.currentScreen === 'simulate') {
+      // go home from simulation
+      go('home');
+    } else go('home');
+  });
+
+  // initial render
+  renderMatches();
+
+  // small accessibility: handle keyboard enter on start
+  startBtn.addEventListener('keyup', (e)=>{ if(e.key === 'Enter') startBtn.click();});
+
+  // Prevent overscroll on mobile for cleaner feel
+  document.body.style.touchAction = 'manipulation';
+})();
+</script>
+</body>
+</html>
